@@ -2,11 +2,9 @@
 import json
 import pathlib
 
-import cv2
 import hydra
 import matplotlib.pyplot as plt
 import mlflow
-import numpy as np
 import tensorflow as tf
 from hydra.utils import instantiate
 from keras.layers import Dense, Dropout, Input, Rescaling
@@ -60,21 +58,6 @@ def train_model(dnn_model, train_set, validation_set, epochs: int, early_cfg: Di
         callbacks=[early_stopping]
     )
     return history
-
-
-def predict_image(dnn_model, image_path, image_cat: list,
-                  data_cfg: DictConfig) -> str:
-    """Run inference on a single image and return the predicted category."""
-    image = cv2.imread(str(image_path))
-    # cv2 reads BGR, but the model was trained on RGB images
-    image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-    image_resized = cv2.resize(image, (data_cfg.width, data_cfg.height))
-    image = np.expand_dims(image_resized, axis=0)
-
-    model_pred = dnn_model.predict(image)
-    predicted_class = image_cat[np.argmax(model_pred)]
-    print("The predicted category is", predicted_class)
-    return predicted_class
 
 
 def log_params(cfg: DictConfig) -> None:
