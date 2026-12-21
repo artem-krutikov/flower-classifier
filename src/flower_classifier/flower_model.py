@@ -1,36 +1,40 @@
+"""Build, train and use the flower classification model."""
 import cv2
+import hydra
 import numpy as np
 import tensorflow as tf
-from tensorflow import keras
+from hydra.utils import instantiate
 from keras.layers import Dense
-from keras.optimizers import Adam
+from omegaconf import DictConfig
+from tensorflow import keras
 
-from flower_classifier.flower_data import DATA_DIR, HEIGHT, WIDTH, load_datasets
+from flower_classifier.flower_data import load_datasets
 
 
-def build_model():
-    """Build and compile the transfer-learning model based on MobileNetV2 (a much smaller/lighter backbone than ResNet101)."""
+def build_model(model_cfg: DictConfig, data_cfg: DictConfig,
+                num_classes: int) -> keras.Sequential:
+    """Build and compile the transfer-learning model (MobileNetV2)."""
     imported_model = tf.keras.applications.MobileNetV2(
         include_top=False,
-        input_shape=(180, 180, 3),
-        pooling='avg', classes=5,
-        weights='imagenet')
+        input_shape=(data_cfg.height, data_cfg.width, 3),
+        pooling="avg",
+        weights="imagenet")
     for layer in imported_model.layers:
         layer.trainable = False
 
-    imported_model.summary()
-
     dnn_model = keras.Sequential()
     dnn_model.add(imported_model)
-    # dnn_model.add(Flatten())
-    dnn_model.add(Dense(512, activation='relu'))
-    dnn_model.add(Dense(5, activation='softmax'))
+    dnn_model.add(Dense(model_cfg.dense_units, activation="relu"))
+    dnn_model.add(Dense(num_classes, activation="softmax"))
 
-    dnn_model.compile(optimizer=Adam(), loss='sparse_categorical_crossentropy', metrics=['accuracy'])
+    optimizer = instantiate(model_cfg.optimizer)
+    dnn_model.compile(optimizer=optimizer,
+                      loss="sparse_categorical_crossentropy",
+                      metrics=["accuracy"])
     return dnn_model
 
 
-def train_model(dnn_model, train_set, validation_set, epochs=10):
+def train_model(dnn_model, train_set, validation_set, epochs: int):
     """Train the model and return the training history."""
     history = dnn_model.fit(
         train_set,
@@ -40,31 +44,28 @@ def train_model(dnn_model, train_set, validation_set, epochs=10):
     return history
 
 
-def predict_image(dnn_model, image_path, image_cat):
-    """Run inference on a single image and print the predicted category."""
+def predict_image(dnn_model, image_path, image_cat: list,
+                  data_cfg: DictConfig) -> str:
+    """Run inference on a single image and return the predicted category."""
     image = cv2.imread(str(image_path))
-    image_resized = cv2.resize(image, (HEIGHT, WIDTH))
+    image_resized = cv2.resize(image, (data_cfg.width, data_cfg.height))
     image = np.expand_dims(image_resized, axis=0)
-    print(image.shape)
 
     model_pred = dnn_model.predict(image)
-    print(model_pred)
     predicted_class = image_cat[np.argmax(model_pred)]
     print("The predicted category is", predicted_class)
     return predicted_class
 
 
-def main():
-    """Train the model, check it on the test set and predict one image."""
-    train_set, validation_set, test_set, image_cat = load_datasets(DATA_DIR)
-    dnn_model = build_model()
-    train_model(dnn_model, train_set, validation_set)
+@hydra.main(version_base="1.3", config_path="../../conf", config_name="config")
+def main(cfg: DictConfig) -> None:
+    """Train the model and check it on the test set."""
+    train_set, validation_set, test_set, image_cat = load_datasets(cfg.data)
+    dnn_model = build_model(cfg.model, cfg.data, len(image_cat))
+    train_model(dnn_model, train_set, validation_set, cfg.model.epochs)
 
     test_loss, test_accuracy = dnn_model.evaluate(test_set)
     print("Test accuracy:", test_accuracy)
-
-    sample_image = list((DATA_DIR / "test" / "sunflowers").glob("*"))[1]
-    predict_image(dnn_model, sample_image, image_cat)
 
 
 if __name__ == "__main__":
