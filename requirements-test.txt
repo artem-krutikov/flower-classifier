@@ -1,4 +1,4 @@
 -r requirements.txt
-pytest
-pytest-cov
-flake8
+pytest==9.2.0
+pytest-cov==7.1.0
+flake8==7.5.0

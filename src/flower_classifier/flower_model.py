@@ -94,11 +94,9 @@ def evaluate_and_log(dnn_model, test_set, image_cat: list,
 
     fig = plot_history(history)
     mlflow.log_figure(fig, "plots/training_curves.png")
-    plt.close(fig)
 
     fig = plot_confusion_matrix(y_true, y_pred, image_cat)
     mlflow.log_figure(fig, "plots/confusion_matrix.png")
-    plt.close(fig)
 
     report = make_report(y_true, y_pred, image_cat)
     mlflow.log_text(report, "classification_report.txt")
