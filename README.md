@@ -158,6 +158,8 @@ docker run -p 8000:8000 cmertenok/flower-web
 - `tests.yml` — on every push: flake8 + pytest, fails if coverage < 75%.
 - `build.yml` — on push to `main`: build the image, **smoke test** it (`/health` must answer),
   then push it to Docker Hub with two tags: `latest` and the commit SHA (easy rollback).
+- `monitor.yml` — every day (and on demand): checks that the live site answers
+  `/health` and returns a prediction for a test image.
 
 ## 8. Cloud deployment
 
@@ -166,3 +168,8 @@ Deployed on **Google Cloud Run** (region europe-west1):
 ```bash
 gcloud run deploy flower-web --source . --region europe-west1 --memory 2Gi --allow-unauthenticated
 ```
+
+## 9. Limitations
+
+The model only knows 5 flower classes. Any other image (for example a burger)
+is still classified as one of these flowers, but with a low confidence.

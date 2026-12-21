@@ -1,0 +1,23 @@
+name: Monitor live site
+on:
+  schedule:
+    - cron: "0 8 * * *"  # every day at 08:00 UTC
+  workflow_dispatch:
+
+env:
+  SITE_URL: https://flower-web-118880417947.europe-west1.run.app
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check
+        run: curl --silent --fail --max-time 120 $SITE_URL/health
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Prediction check
+        run: |
+          python -c "from PIL import Image; Image.new('RGB', (200, 200), 'yellow').save('test.jpg')"
+          curl --silent --fail --max-time 120 -F "file=@test.jpg;type=image/jpeg" $SITE_URL/predict

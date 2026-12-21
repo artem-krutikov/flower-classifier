@@ -3,7 +3,6 @@ import json
 import pathlib
 
 import hydra
-import matplotlib.pyplot as plt
 import mlflow
 import tensorflow as tf
 from hydra.utils import instantiate
