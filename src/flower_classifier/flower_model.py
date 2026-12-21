@@ -25,7 +25,7 @@ def build_model(model_cfg: DictConfig, data_cfg: DictConfig,
         include_top=False,
         input_shape=(data_cfg.height, data_cfg.width, 3),
         pooling="avg",
-        weights="imagenet")
+        weights=model_cfg.weights)
     for layer in imported_model.layers:
         layer.trainable = False
 
@@ -45,7 +45,8 @@ def build_model(model_cfg: DictConfig, data_cfg: DictConfig,
     return dnn_model
 
 
-def train_model(dnn_model, train_set, validation_set, epochs: int, early_cfg: DictConfig):
+def train_model(dnn_model, train_set, validation_set, epochs: int,
+                early_cfg: DictConfig):
     """Train the model with early stopping and return the history."""
     early_stopping = keras.callbacks.EarlyStopping(
         monitor=early_cfg.monitor,

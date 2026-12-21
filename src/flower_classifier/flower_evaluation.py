@@ -1,6 +1,6 @@
 """Plots and extra evaluation for the trained flower model."""
-import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 from sklearn.metrics import ConfusionMatrixDisplay, classification_report
 
 
@@ -13,7 +13,8 @@ def get_labels_and_predictions(dnn_model, dataset) -> tuple:
 
 def plot_history(history: dict):
     """Plot train and validation accuracy and loss per epoch."""
-    fig, (ax_acc, ax_loss) = plt.subplots(1, 2, figsize=(10, 4))
+    fig = Figure(figsize=(10, 4))
+    ax_acc, ax_loss = fig.subplots(1, 2)
 
     ax_acc.plot(history["accuracy"], label="train")
     ax_acc.plot(history["val_accuracy"], label="validation")
@@ -31,7 +32,8 @@ def plot_history(history: dict):
 
 def plot_confusion_matrix(y_true, y_pred, class_names: list):
     """Plot which flowers are confused with which other flowers."""
-    fig, ax = plt.subplots(figsize=(6, 6))
+    fig = Figure(figsize=(6, 6))
+    ax = fig.subplots()
     ConfusionMatrixDisplay.from_predictions(
         y_true, y_pred, display_labels=class_names, ax=ax, colorbar=False)
     ax.set_title("Confusion matrix (test set)")

@@ -16,6 +16,7 @@ data:
     contrast: 0.2
 
 model:
+  weights: imagenet
   dense_units: 512
   dropout: 0.2
   epochs: 10
