@@ -1,10 +1,12 @@
-# 🌸 Flower Classifier — MLOps Portfolio Exercise
+# 🌸 Flower Classifier - MLOps Portfolio Exercise
 
 A web app that classifies an uploaded flower photo into 5 classes
 (daisy, dandelion, roses, sunflowers, tulips), built with a full MLOps workflow.
 
 **Live demo (Google Cloud Run):** https://flower-web-118880417947.europe-west1.run.app
+
 **Docker image:** [cmertenok/flower-web](https://hub.docker.com/r/cmertenok/flower-web)
+
 **Model registry (Hugging Face):** [cmertenok/flower-classifier](https://huggingface.co/cmertenok/flower-classifier)
 
 ## Tools
