@@ -5,7 +5,7 @@ from tensorflow import keras
 from keras.layers import Dense
 from keras.optimizers import Adam
 
-from flower_classifier.flower_data import HEIGHT, WIDTH, get_augmented_data_dir, load_datasets
+from flower_classifier.flower_data import DATA_DIR, HEIGHT, WIDTH, load_datasets
 
 
 def build_model():
@@ -55,12 +55,15 @@ def predict_image(dnn_model, image_path, image_cat):
 
 
 def main():
-    augmented_data = get_augmented_data_dir()
-    train_set, validation_set, image_cat = load_datasets(augmented_data)
+    """Train the model, check it on the test set and predict one image."""
+    train_set, validation_set, test_set, image_cat = load_datasets(DATA_DIR)
     dnn_model = build_model()
     train_model(dnn_model, train_set, validation_set)
 
-    sample_image = list((augmented_data / 'sunflowers').glob('*'))[1]
+    test_loss, test_accuracy = dnn_model.evaluate(test_set)
+    print("Test accuracy:", test_accuracy)
+
+    sample_image = list((DATA_DIR / "test" / "sunflowers").glob("*"))[1]
     predict_image(dnn_model, sample_image, image_cat)
 
 
