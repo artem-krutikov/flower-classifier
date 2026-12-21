@@ -11,3 +11,4 @@ tests/
 htmlcov/
 .pytest_cache/
 **/__pycache__/
+models/

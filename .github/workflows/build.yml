@@ -1,0 +1,36 @@
+name: Build Docker Image
+on:
+  push:
+    branches: [main]
+
+env:
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/flower-web
+
+jobs:
+  Build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repo in runner
+        uses: actions/checkout@v4
+
+      - name: Build Container Image
+        run: docker build -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+
+      - name: Smoke test container
+        run: |
+          docker run -d -p 8000:8000 --name flower-test $IMAGE:latest
+          for i in $(seq 1 30); do
+            curl --silent --fail http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker logs flower-test
+          exit 1
+
+      - name: Docker Hub login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push container to Docker Hub
+        run: docker push --all-tags $IMAGE

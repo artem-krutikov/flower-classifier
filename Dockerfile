@@ -7,7 +7,9 @@ RUN pip install --no-cache-dir -r requirements-web.txt
 
 COPY src/ src/
 COPY conf/ conf/
-COPY models/ models/
+
+ARG MODEL_REPO=cmertenok/flower-classifier
+RUN hf download ${MODEL_REPO} --local-dir models
 
 ENV PYTHONPATH=/app/src
 
