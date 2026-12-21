@@ -1,3 +1,4 @@
+# virtual environment
 .venv/
 
 # python cache
@@ -14,8 +15,14 @@ outputs/
 multirun/
 mlruns/
 mlartifacts/
+mlflow.db
 
 # packaging
 *.egg-info/
-/data
 
+# PyCharm
+.idea/
+
+# tracked by DVC
+/data
+/models
