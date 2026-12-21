@@ -18,3 +18,10 @@ mlartifacts/
 # packaging
 *.egg-info/
 /data
+
+# hydra and mlflow output
+outputs/
+multirun/
+mlruns/
+mlartifacts/
+mlflow.db

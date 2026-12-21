@@ -3,3 +3,6 @@ opencv-python-headless
 numpy
 dvc
 hydra-core
+mlflow
+matplotlib
+scikit-learn

@@ -21,3 +21,11 @@ model:
   optimizer:
     _target_: tensorflow.keras.optimizers.Adam
     learning_rate: 0.001
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+  experiment_name: flower_classifier
+
+output:
+  model_path: models/flower_model.keras
+  class_names_path: models/class_names.json
