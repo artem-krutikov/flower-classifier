@@ -18,4 +18,4 @@ USER appuser
 
 EXPOSE 8000
 
-CMD ["uvicorn", "flower_classifier.flower_web:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD uvicorn flower_classifier.flower_web:app --host 0.0.0.0 --port ${PORT:-8000}
