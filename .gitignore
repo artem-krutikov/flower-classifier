@@ -1,0 +1,19 @@
+.venv/
+
+# python cache
+__pycache__/
+*.pyc
+
+# tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# hydra and mlflow output
+outputs/
+multirun/
+mlruns/
+mlartifacts/
+
+# packaging
+*.egg-info/
