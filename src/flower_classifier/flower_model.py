@@ -9,7 +9,7 @@ import mlflow
 import numpy as np
 import tensorflow as tf
 from hydra.utils import instantiate
-from keras.layers import Dense, Input, Rescaling
+from keras.layers import Dense, Dropout, Input, Rescaling
 from omegaconf import DictConfig, OmegaConf
 from tensorflow import keras
 
@@ -37,6 +37,7 @@ def build_model(model_cfg: DictConfig, data_cfg: DictConfig,
     dnn_model.add(Rescaling(1.0 / 127.5, offset=-1))
     dnn_model.add(imported_model)
     dnn_model.add(Dense(model_cfg.dense_units, activation="relu"))
+    dnn_model.add(Dropout(model_cfg.dropout))
     dnn_model.add(Dense(num_classes, activation="softmax"))
 
     optimizer = instantiate(model_cfg.optimizer)
@@ -46,12 +47,17 @@ def build_model(model_cfg: DictConfig, data_cfg: DictConfig,
     return dnn_model
 
 
-def train_model(dnn_model, train_set, validation_set, epochs: int):
-    """Train the model and return the training history."""
+def train_model(dnn_model, train_set, validation_set, epochs: int, early_cfg: DictConfig):
+    """Train the model with early stopping and return the history."""
+    early_stopping = keras.callbacks.EarlyStopping(
+        monitor=early_cfg.monitor,
+        patience=early_cfg.patience,
+        restore_best_weights=True)
     history = dnn_model.fit(
         train_set,
         validation_data=validation_set,
-        epochs=epochs
+        epochs=epochs,
+        callbacks=[early_stopping]
     )
     return history
 
@@ -80,6 +86,8 @@ def log_params(cfg: DictConfig) -> None:
         "learning_rate": cfg.model.optimizer.learning_rate,
         "batch_size": cfg.data.batch_size,
         "copies_per_image": cfg.data.copies_per_image,
+        "dropout": cfg.model.dropout,
+        "patience": cfg.model.early_stopping.patience,
     })
     mlflow.log_dict(OmegaConf.to_container(cfg), "config.yaml")
 
@@ -129,8 +137,8 @@ def save_and_log_model(dnn_model, image_cat: list,
 
 @hydra.main(version_base="1.3", config_path="../../conf",
             config_name="config")
-def main(cfg: DictConfig) -> None:
-    """Train the model and log everything in MLflow."""
+def main(cfg: DictConfig) -> float:
+    """Train the model, log everything in MLflow, return val accuracy."""
     mlflow.set_tracking_uri(cfg.mlflow.tracking_uri)
     mlflow.set_experiment(cfg.mlflow.experiment_name)
 
@@ -140,10 +148,17 @@ def main(cfg: DictConfig) -> None:
         log_params(cfg)
         dnn_model = build_model(cfg.model, cfg.data, len(image_cat))
         history = train_model(dnn_model, train_set, validation_set,
-                              cfg.model.epochs)
+                              cfg.model.epochs, cfg.model.early_stopping)
         log_history(history.history)
+
+        best_val_accuracy = max(history.history["val_accuracy"])
+        mlflow.log_metric("best_val_accuracy", best_val_accuracy)
+
         evaluate_and_log(dnn_model, test_set, image_cat, history.history)
-        save_and_log_model(dnn_model, image_cat, cfg.output)
+        if cfg.output.save_model:
+            save_and_log_model(dnn_model, image_cat, cfg.output)
+
+    return best_val_accuracy
 
 
 if __name__ == "__main__":

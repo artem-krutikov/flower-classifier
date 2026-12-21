@@ -1,0 +1,17 @@
+# @package _global_
+# Grid search: tries every combination of the params below
+model:
+  epochs: 8
+
+output:
+  save_model: false
+
+mlflow:
+  experiment_name: flower_grid_search
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model.optimizer.learning_rate: 0.001,0.0003
+      model.dropout: 0.2,0.5

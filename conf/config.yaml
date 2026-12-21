@@ -17,7 +17,11 @@ data:
 
 model:
   dense_units: 512
+  dropout: 0.3
   epochs: 10
+  early_stopping:
+    monitor: val_accuracy
+    patience: 2
   optimizer:
     _target_: tensorflow.keras.optimizers.Adam
     learning_rate: 0.001
@@ -27,5 +31,6 @@ mlflow:
   experiment_name: flower_classifier
 
 output:
+  save_model: true
   model_path: models/flower_model.keras
   class_names_path: models/class_names.json

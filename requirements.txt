@@ -6,3 +6,5 @@ hydra-core
 mlflow
 matplotlib
 scikit-learn
+hydra-optuna-sweeper
+fastapi[standard]

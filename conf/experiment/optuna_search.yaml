@@ -1,0 +1,23 @@
+# @package _global_
+# Optuna: smart search, picks the next params based on earlier results
+defaults:
+  - override /hydra/sweeper: optuna
+
+model:
+  epochs: 8
+
+output:
+  save_model: false
+
+mlflow:
+  experiment_name: flower_optuna_search
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    direction: maximize
+    n_trials: 6
+    params:
+      model.optimizer.learning_rate: tag(log, interval(0.0001, 0.003))
+      model.dropout: interval(0.1, 0.6)
+      model.dense_units: choice(128, 256, 512)
