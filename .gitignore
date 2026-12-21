@@ -25,3 +25,4 @@ multirun/
 mlruns/
 mlartifacts/
 mlflow.db
+/models
